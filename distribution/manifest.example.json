@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "exampleOnly": true,
+  "game": {
+    "version": "0.0.0",
+    "asset": "BlackProtocol-Windows.zip",
+    "sha256": null
+  },
+  "launcher": {
+    "version": "0.0.0",
+    "asset": "BlackProtocol-Launcher.zip",
+    "sha256": null
+  }
+}
