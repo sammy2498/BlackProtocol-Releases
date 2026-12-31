@@ -1,0 +1,28 @@
+name: Validate distribution
+on:
+  push:
+    paths:
+      - 'distribution/**'
+      - '.github/workflows/validate-distribution.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test manifest generator
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Content game.zip 'test game fixture'
+          Set-Content launcher.zip 'test launcher fixture'
+          ./distribution/New-ReleaseManifest.ps1 -GamePackage game.zip -LauncherPackage launcher.zip -GameVersion 4.3.0 -LauncherVersion 1.0.0
+          $m = Get-Content manifest.json -Raw | ConvertFrom-Json
+          if ($m.schemaVersion -ne 1) { throw 'Invalid schema' }
+          foreach ($p in @($m.game,$m.launcher)) {
+            if ($p.sha256 -ne (Get-FileHash -LiteralPath $p.asset -Algorithm SHA256).Hash.ToLowerInvariant()) { throw 'Hash mismatch' }
+            if ($p.bytes -ne (Get-Item -LiteralPath $p.asset).Length) { throw 'Size mismatch' }
+          }
+          if ($m.game.version -ne '4.3.0' -or $m.launcher.version -ne '1.0.0') { throw 'Version mismatch' }
